@@ -7,7 +7,7 @@ author: "Geyouyou Zhu & Namgyal Kunsang"
 
 The `echo: false` option disables the printing of code (only output is displayed).
 
-## Project 2
+## Project 2  
 
 ```{r}
 library(httr)
