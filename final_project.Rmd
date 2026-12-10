@@ -1,0 +1,61 @@
+---
+title: "Final Project: PokeStats"
+output: 
+  flexdashboard::flex_dashboard
+date: "2026-12-10"
+runtime: shiny
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(flexdashboard)
+library(shiny)
+library(httr)
+library(stringr)
+library(tidyverse)
+library(plotly)
+library(readr)
+library(rvest)
+library(polite)
+library(httr2)
+library(httr)
+```
+
+
+Introduction
+===========================
+
+```{r}
+#pokemon logo immage
+renderImage({
+  list(src = "pokemon_logo.webp",
+       alt = "This is a alternate text",
+       wedth = 600,
+       height = 200)
+})
+```
+
+
+Base Stats
+==========================
+
+Inputs
+---------------------
+
+
+Size and Strengths
+==========================
+
+Inputs
+----------------------
+
+
+In-Type Comparisons
+==========================
+
+
+Conclusion
+==========================
