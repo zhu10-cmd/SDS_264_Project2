@@ -7,9 +7,6 @@ runtime: shiny
 theme: minty
 ---
 
-apples
-
-
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 ```
@@ -80,10 +77,37 @@ pokemon_data
 
 ```
 
+
+```{r, include = FALSE}
+# Chr. Vector of all pokemon types
+ types_vec <- c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark")
+```
+
+
+```{r, include = FALSE}
+# Function to filter and include only pokemon of a specific type
+of_type <- function(type) {
+  df1 <- pokemon_data |>
+    filter(type1 == {{ type }} | type2 == {{ type }}) |>
+    # shows type being sorted for, easily able to track which pkmn 
+    # count as what type without needing filter later
+    mutate(category_type = {{ type }})
+  return(df1)
+}
+
+```
+
+```{r, include = FALSE}
+# Iterating through all 18 types, merging into one tibble
+all_types <- list_rbind(map(types_vec, of_type))
+```
+
+
+
 Introduction
 ===========================
 
-```{r}
+```{r, echo = FALSE}
 #pokemon logo immage
 renderImage({
   list(src = "pokemon_logo.webp",
@@ -97,8 +121,64 @@ renderImage({
 Base Stats
 ==========================
 
-Inputs
----------------------
+Inputs {.sidebar}
+-------------------
+
+```{r, echo = FALSE}
+inputPanel(selectInput(
+  "input_type",
+  label = "Choose Pokemon Type: ",
+  choices = c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark"),
+  selected = "normal"))
+
+#plotOutput("pokemon_plot")
+```
+
+Column
+-----------------
+
+```{r, echo = FALSE}
+renderPlot({
+  of_type(input$input_type)  |>
+    ggplot(aes(
+      x = reorder(name, bst),
+      y = bst,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Battle Strength by Pokemon Type",
+      x = "Pokemon",
+      y = "Battle Strength (BST)"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 90,
+        hjust = 1,
+        size = 7
+      ))
+})
+```
 
 
 Size and Strengths
@@ -107,100 +187,94 @@ Size and Strengths
 Inputs
 ----------------------
 
-```{r}
+```{r, echo = FALSE}
 inputPanel(
   selectInput("height_weight", label = "Size Measurement:",
               choices = c("Height", "Weight", "Both"), selected = "Height"
  ))
+uiOutput("pokemon_plot")
 ```
 
+Column
+---------------------
+```{r, echo = FALSE}
+
+# Decide which type of plot to display
+output$pokemon_plot <- renderUI({
+
+  if (input$height_weight == "Both") {
+    plotlyOutput("pokemon_3d")
+
+  } else {
+    plotOutput("pokemon_2d")
+  }
+
+})
 
 
-```{r}
-#height
-pokemon_data |>
-  ggplot(aes(x = height, y = bst)) +
-  geom_point(alpha = 0.5) +
-  geom_smooth(method = "lm", color = "red") +
-  labs(
-    title = "Relationship Between Pokemon Height and Battle Strength",
-    x = "Height",
-    y = "Base Stat Total (BST)"
-  ) +
-  theme_minimal() 
+# 2D plots: Height and Weight
+output$pokemon_2d <- renderPlot({
 
-#calculate the correlation
-cor(pokemon_data$height, pokemon_data$bst)
+  if (input$height_weight == "Height") {
 
+    pokemon_data |>
+      ggplot(aes(x = height, y = bst)) +
+      geom_point(alpha = 0.5) +
+      geom_smooth(method = "lm", color = "red") +
+      labs(
+        title = "Relationship Between Pokemon Height and Battle Strength",
+        x = "Height",
+        y = "Base Stat Total (BST)"
+      ) +
+      theme_minimal()
 
-#weight
-pokemon_data |>
-  ggplot(aes(x = weight, y = bst)) +
-  geom_point(alpha = 0.5) +
-  geom_smooth(method = "lm", color = "blue") +
-  labs(
-    title = "Relationship Between Pokemon Weight and Battle Strength",
-    x = "Weight",
-    y = "Base Stat Total (BST)"
-  ) +
-  theme_minimal() 
+  } else {
 
-#calculate the correlation
-cor(pokemon_data$weight, pokemon_data$bst)
+    pokemon_data |>
+      ggplot(aes(x = weight, y = bst)) +
+      geom_point(alpha = 0.5) +
+      geom_smooth(method = "lm", color = "blue") +
+      labs(
+        title = "Relationship Between Pokemon Weight and Battle Strength",
+        x = "Weight",
+        y = "Base Stat Total (BST)"
+      ) +
+      theme_minimal()
 
-#height and weight in the same chart, using color to show the bst
-pokemon_data |>
-  ggplot(aes(x = height, y = weight, color = bst)) +
-  geom_point(alpha = 0.5) +
-  scale_size_continuous(name = "Battle Strength (BST)") +
-  labs(
-    title = "Pokemon Physical Size and Battle Strength",
-    x = "Height",
-    y = "Weight"
-  ) +
-  theme_minimal()
+  }
 
-#3D plot
-plot_ly(data = pokemon_data,
-    x = ~height, 
-   y = ~weight, 
-   z = ~bst,
-   size = 3,
-   main = "Height, Weight, and BST",
-   xlab = "Height",
-   ylab = "Weight",
-   zlab = "BST",
-   type = "scatter3d")
-
-```
+})
 
 
-```{r, echo=FALSE, warning=FALSE, error = TRUE}
+# 3D interactive plot: Both
+output$pokemon_3d <- renderPlotly({
 
+  plot_ly(
+    data = pokemon_data,
+    x = ~height,
+    y = ~weight,
+    z = ~bst,
+    text = ~name,
+    type = "scatter3d",
+    mode = "markers",
+    marker = list(
+      size = 4,
+      color = ~bst,
+      colorscale = "Viridis"
+    )
+  ) |>
+    layout(
+      title = "Pokemon Height, Weight, and Battle Strength",
+      scene = list(
+        xaxis = list(title = "Height"),
+        yaxis = list(title = "Weight"),
+        zaxis = list(title = "BST")
+      )
+    )
 
-renderPlot({
-     if (input$height_weight) 
-       ggplot(pokemon_data, aes(x = youngdrivers, y = fatal2124, color = year))  + 
-          geom_jitter(size = 0.9, alpha = 0.4) +
-    facet_wrap(~year) +
-    guides(color = FALSE) +
-    labs(x = "Pct. Drivers ages 15-24",
-         y = "No. Vehicle Fatalities of ages 21-24",
-         title = "Vehicle Fatalities and Young Drivers",
-         caption = "Information retrieved from the US Department of Transportation's Fatal Accident Reporting System.") +
-          scale_color_colorblind() +
-    theme_clean()
-     else if (!input$type_check)      
-        ggplot(fatal_data, aes(x = youngdrivers, y = fatal2124, color = year))  + 
-          geom_jitter(size = 0.9, alpha = 0.4) + 
-    labs(x = "Pct. Drivers ages 15-24",
-         y = "No. Vehicle Fatalities of ages 21-24",
-         title = "Vehicle Fatalities and Young Drivers",
-         caption = "Information retrieved from the US Department of Transportation's Fatal Accident Reporting System.") +
-    scale_color_colorblind() +
-    theme_clean()
 })
 ```
+
 
 In-Type Comparisons
 ==========================
@@ -209,9 +283,6 @@ Inputs
 ----------------------
 
 ```{r, echo= FALSE}
-# Chr. Vector of all pokemon types
- types_vec <- c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark")
-
 inputPanel(
   selectInput("types", label = "Type:",
               choices = types_vec, selected = "normal"
@@ -221,25 +292,8 @@ inputPanel(
 
 Column
 ---------------------
-```{r}
-# Function to filter and include only pokemon of a specific type
-of_type <- function(type) {
-  df1 <- pokemon_data |>
-    filter(type1 == {{ type }} | type2 == {{ type }}) |>
-    # shows type being sorted for, easily able to track which pkmn 
-    # count as what type without needing filter later
-    mutate(category_type = {{ type }})
-  return(df1)
-}
 
-```
-
-```{r}
-# Iterating through all 18 types, merging into one tibble
-all_types <- list_rbind(map(types_vec, of_type))
-```
-
-```{r}
+```{r, echo = FALSE}
 # Summary data showing avg. stats per type in Kanto
 mean_all_types <- all_types |>
   group_by(category_type) |>
@@ -252,17 +306,11 @@ mean_all_types <- all_types |>
       mean_hp = mean(hp))    # Avg Health Points 
 ```
 
-```{r}
-#csv file for tibble used in question 1
-write_csv(all_types, "all_types.csv")
-write_csv(mean_all_types, "mean_all_types.csv")
-```
-
 
 Conclusion
 ==========================
 
-```{r}
+```{r, echo = FALSE}
 #pokemon logo immage
 renderImage({
   list(src = "all_pokemons.avif",
