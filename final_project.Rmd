@@ -122,4 +122,3 @@ renderImage({
        height = 200)
 })
 ```
-
