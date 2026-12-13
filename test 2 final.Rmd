@@ -1,0 +1,152 @@
+---
+title: "test"
+output: 
+  flexdashboard::flex_dashboard
+date: "2026-12-15"
+runtime: shiny
+theme: minty
+---
+
+```{r}
+library(tidyverse)
+library(flexdashboard)
+library(shiny)
+library(httr)
+library(stringr)
+library(tidyverse)
+library(plotly)
+library(readr)
+library(rvest)
+library(polite)
+library(httr2)
+library(httr)
+
+
+#data cleaning
+#only pic the 151 pokemons from the first generation
+pokemon_data <- tibble(
+  name = character(151),    # Pokemon's name
+  height = numeric(151),    # height
+  weight = numeric(151),    # weight
+  type1 = character(151),   # first type
+  type2 = character(151),   # second type (if applicable)
+  hp = numeric(151),        # health
+  atk = numeric(151),       # physical attack
+  def = numeric(151),       # physical defense
+  spatk = numeric(151),     # special attack
+  spdef = numeric(151),     # special defense
+  spd = numeric(151),       # speed
+  bst = numeric(151) )     # stat sum of hp through spd - batter strength
+
+for (i in 1:151) {
+  
+  url <- str_c("https://pokeapi.co/api/v2/pokemon/", i)
+
+  pokemon_response <- GET(url)
+  details <- content(pokemon_response, "parsed")
+  
+ pokemon_data$type1[i] <- details$types[[1]]$type$name
+ #if the Pokemon has one more type, that type will be put into type2 column
+ if(length(details$types) >= 2)
+   {pokemon_data$type2[i] <- details$types[[2]]$type$name}
+ else
+   #if no second type, the type2 column will be NA
+   {pokemon_data$type2[i] <- NA}
+
+  pokemon_data$name[i] <- details$name
+  pokemon_data$height[i] <- details$height
+  pokemon_data$weight[i] <- details$weight
+
+  #can maybe put in for loop
+  #drag out the detial information from states
+  pokemon_data$hp[[i]] <- details$stats[[1]]$base_stat
+  pokemon_data$atk[i] <- details$stats[[2]]$base_stat
+  pokemon_data$def[i] <- details$stats[[3]]$base_stat
+  pokemon_data$spatk[i] <- details$stats[[4]]$base_stat
+  pokemon_data$spdef[i] <- details$stats[[5]]$base_stat
+  pokemon_data$spd[i] <- details$stats[[6]]$base_stat
+  pokemon_data$bst[i] <- pokemon_data$hp[i][[1]] + pokemon_data$atk[i][[1]] + pokemon_data$def[i][[1]] + pokemon_data$spatk[i][[1]] + pokemon_data$spdef[i][[1]] + pokemon_data$spd[i][[1]]
+}
+
+
+pokemon_data
+```
+
+```{r}
+# Chr. Vector of all pokemon types
+types_vec <- c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark")
+
+```
+
+```{r}
+# Function to filter and include only pokemon of a specific type
+of_type <- function(type) {
+  df1 <- pokemon_data |>
+    filter(type1 == {{ type }} | type2 == {{ type }}) |>
+    # shows type being sorted for, easily able to track which pkmn 
+    # count as what type without needing filter later
+    mutate(category_type = {{ type }})
+  return(df1)
+}
+
+```
+
+```{r}
+# Iterating through all 18 types, merging into one tibble
+all_types <- list_rbind(map(types_vec, of_type))
+```
+
+
+```{r}
+inputPanel(selectInput(
+  "input_type",
+  label = "Choose Pokemon Type: ",
+  choices = c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark"),
+  selected = "normal"))
+
+#plotOutput("pokemon_plot")
+```
+
+```{r}
+renderPlot({
+  of_type(input$input_type)  |>
+    ggplot(aes(
+      x = reorder(name, bst),
+      y = bst,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Battle Strength by Pokemon Type",
+      x = "Pokemon",
+      y = "Battle Strength (BST)"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 90,
+        hjust = 1,
+        size = 7
+      ))
+})
+```
+
