@@ -56,6 +56,70 @@ Inputs
 In-Type Comparisons
 ==========================
 
+Inputs
+----------------------
+
+```{r, echo= FALSE}
+# Chr. Vector of all pokemon types
+ types_vec <- c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark")
+
+inputPanel(
+  selectInput("types_vec", label = "Type:",
+              choices = types_vec, selected = "normal"
+ ))
+
+```
+
+Column
+---------------------
+```{r}
+# Function to filter and include only pokemon of a specific type
+of_type <- function(type) {
+  df1 <- pokemon_data |>
+    filter(type1 == {{ type }} | type2 == {{ type }}) |>
+    # shows type being sorted for, easily able to track which pkmn 
+    # count as what type without needing filter later
+    mutate(category_type = {{ type }})
+  return(df1)
+}
+
+```
+
+```{r}
+# Iterating through all 18 types, merging into one tibble
+all_types <- list_rbind(map(types_vec, of_type))
+```
+
+```{r}
+# Summary data showing avg. stats per type in Kanto
+mean_all_types <- all_types |>
+  group_by(category_type) |>
+    summarize(
+      mean_atk = mean(atk),  # Avg attack across all pkmn
+      mean_spatk = mean(spatk), # Avg sp. atk 
+      mean_def = mean(def),    # Avg defense
+      mean_spdef = mean(spdef),  # Avg spdef
+      mean_spd = mean(spd),   # Avg speed
+      mean_hp = mean(hp))    # Avg Health Points 
+```
+
+```{r}
+#csv file for tibble used in question 1
+write_csv(all_types, "all_types.csv")
+write_csv(mean_all_types, "mean_all_types.csv")
+```
+
 
 Conclusion
 ==========================
+
+```{r}
+#pokemon logo immage
+renderImage({
+  list(src = "all_pokemons.avif",
+       alt = "This is a alternate text",
+       wedth = 600,
+       height = 200)
+})
+```
+
