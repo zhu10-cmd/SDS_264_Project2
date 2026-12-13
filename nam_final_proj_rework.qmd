@@ -143,7 +143,6 @@ write_csv(pokemon_data, "pokemon_data.csv")
 
 ## Question 2: Can we make a tibble to compare the level of base stats among Pokemon of the same type?
 
---TESTDATA TIME--
 ```{r}
 # Chr. Vector of all pokemon types
 types_vec <- c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark")
