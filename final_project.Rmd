@@ -294,6 +294,14 @@ Column
 ---------------------
 
 ```{r, echo = FALSE}
+renderTable(
+  of_type(input$types) 
+
+)
+
+```
+
+```{r, echo = FALSE}
 # Summary data showing avg. stats per type in Kanto
 mean_all_types <- all_types |>
   group_by(category_type) |>
