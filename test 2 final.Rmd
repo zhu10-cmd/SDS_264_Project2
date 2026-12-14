@@ -6,7 +6,6 @@ date: "2026-12-15"
 runtime: shiny
 theme: minty
 ---
-
 ```{r}
 library(tidyverse)
 library(flexdashboard)
@@ -20,8 +19,22 @@ library(rvest)
 library(polite)
 library(httr2)
 library(httr)
+```
 
 
+```{r}
+pokemon_folder <- "/Users/zhugeyouyou/Desktop/Final Project/www"
+
+print(dir.exists(pokemon_folder))
+
+addResourcePath(
+  "pokemon",
+  pokemon_folder
+)
+```
+
+
+```{r,include = FALSE}
 #data cleaning
 #only pic the 151 pokemons from the first generation
 pokemon_data <- tibble(
@@ -69,16 +82,16 @@ for (i in 1:151) {
 }
 
 
-pokemon_data
+#pokemon_data
 ```
 
-```{r}
+```{r,echo = FALSE}
 # Chr. Vector of all pokemon types
 types_vec <- c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark")
 
 ```
 
-```{r}
+```{r,echo = FALSE}
 # Function to filter and include only pokemon of a specific type
 of_type <- function(type) {
   df1 <- pokemon_data |>
@@ -91,23 +104,71 @@ of_type <- function(type) {
 
 ```
 
-```{r}
+```{r, echo = FALSE}
 # Iterating through all 18 types, merging into one tibble
 all_types <- list_rbind(map(types_vec, of_type))
 ```
 
+Base Stats
+==========================
 
-```{r}
+Inputs {.sidebar}
+-------------------
+
+```{r, echo = FALSE}
 inputPanel(selectInput(
   "input_type",
   label = "Choose Pokemon Type: ",
   choices = c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark"),
   selected = "normal"))
 
-#plotOutput("pokemon_plot")
+uiOutput("top_pokemon_image")
 ```
 
 ```{r}
+output$top_pokemon_image <- renderUI({
+
+  pokemon_images <- c(
+    "normal" = "pokemon/normal_snorlax.jpg",
+    "fighting" = "pokemon/fighting_poliwrath.png",
+    "flying" = "pokemon/flying_dragonite.png",
+    "poison" = "pokemon/poison_venusaur.png",
+    "ground" = "pokemon/ground_nidoqueen.png",
+    "rock" = "pokemon/rock_aerodactyl.png",
+    "bug" = "pokemon/bug_scyther.png",
+    "ghost" = "pokemon/ghost_gengar.jpg",
+    "steel" = "pokemon/stell_magneton.png",
+    "fire" = "pokemon/fire_moltres.png",
+    "water" = "pokemon/water_gyarados.png",
+    "grass" = "pokemon/grass_exeggutor.png",
+    "electric" = "pokemon/electric_zapdos.jpg",
+    "psychic" = "pokemon/psychic_mewtwo.png",
+    "ice" = "pokemon/ice_articuno.jpg",
+    "dragon" = "pokemon/dragon_dragonite.png",
+    "fairy" = "pokemon/fairy_clefable.png"
+  )
+
+  image_file <- pokemon_images[[input$input_type]]
+
+  req(!is.null(image_file))
+  
+  tags$img(
+    src = image_file,
+    width = "180px",
+    style = "display: block; margin: auto;"
+  )
+
+})
+```
+
+
+
+
+
+Column
+-----------------
+
+```{r, echo = FALSE}
 renderPlot({
   of_type(input$input_type)  |>
     ggplot(aes(
@@ -135,6 +196,7 @@ renderPlot({
                                     "flying" = "paleturquoise3",
                                     "fairy" = "pink"
                                     )) +
+    scale_x_discrete(guide = guide_axis(angle = 45)) +
     labs(
       title = "Battle Strength by Pokemon Type",
       x = "Pokemon",
@@ -149,4 +211,3 @@ renderPlot({
       ))
 })
 ```
-
