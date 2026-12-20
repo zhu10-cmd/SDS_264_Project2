@@ -26,55 +26,7 @@ library(httr)
 ```
 
 ```{r, include = FALSE}
-#data cleaning
-#only pic the 151 pokemons from the first generation
-pokemon_data <- tibble(
-  name = character(151),    # Pokemon's name
-  height = numeric(151),    # height
-  weight = numeric(151),    # weight
-  type1 = character(151),   # first type
-  type2 = character(151),   # second type (if applicable)
-  hp = numeric(151),        # health
-  atk = numeric(151),       # physical attack
-  def = numeric(151),       # physical defense
-  spatk = numeric(151),     # special attack
-  spdef = numeric(151),     # special defense
-  spd = numeric(151),       # speed
-  bst = numeric(151) )     # stat sum of hp through spd - batter strength
-
-for (i in 1:151) {
-  
-  url <- str_c("https://pokeapi.co/api/v2/pokemon/", i)
-
-  pokemon_response <- GET(url)
-  details <- content(pokemon_response, "parsed")
-  
- pokemon_data$type1[i] <- details$types[[1]]$type$name
- #if the Pokemon has one more type, that type will be put into type2 column
- if(length(details$types) >= 2)
-   {pokemon_data$type2[i] <- details$types[[2]]$type$name}
- else
-   #if no second type, the type2 column will be NA
-   {pokemon_data$type2[i] <- NA}
-
-  pokemon_data$name[i] <- details$name
-  pokemon_data$height[i] <- details$height
-  pokemon_data$weight[i] <- details$weight
-
-  #can maybe put in for loop
-  #drag out the detial information from states
-  pokemon_data$hp[[i]] <- details$stats[[1]]$base_stat
-  pokemon_data$atk[i] <- details$stats[[2]]$base_stat
-  pokemon_data$def[i] <- details$stats[[3]]$base_stat
-  pokemon_data$spatk[i] <- details$stats[[4]]$base_stat
-  pokemon_data$spdef[i] <- details$stats[[5]]$base_stat
-  pokemon_data$spd[i] <- details$stats[[6]]$base_stat
-  pokemon_data$bst[i] <- pokemon_data$hp[i][[1]] + pokemon_data$atk[i][[1]] + pokemon_data$def[i][[1]] + pokemon_data$spatk[i][[1]] + pokemon_data$spdef[i][[1]] + pokemon_data$spd[i][[1]]
-}
-
-
-pokemon_data
-
+pokemon_data <- read_csv("pokemon_data.csv")
 ```
 
 
@@ -116,21 +68,9 @@ mean_all_types <- all_types |>
       mean_bst = mean(bst))  # Avg Base Stat Total
 ```
 
-```{r,include = FALSE}
-pokemon_folder <- "/Users/zhugeyouyou/Desktop/Final Project/www"
-
-print(dir.exists(pokemon_folder))
-
-addResourcePath(
-  "pokemon",
-  pokemon_folder
-)
-```
-
 
 Introduction
 ===========================
-
 ```{r, echo = FALSE}
 #pokemon logo immage
 renderImage({
@@ -141,6 +81,33 @@ renderImage({
 })
 ```
 
+Column
+-------------
+
+```{r, echo=FALSE}
+imageOutput("pokemon_gif",
+            height = "300px")
+```
+
+```{r, echo=FALSE}
+output$pokemon_gif <- renderImage({
+
+  gif_path <- normalizePath(
+    file.path("pokemon_gif.gif"),
+    mustWork = TRUE
+  )
+
+  list(
+    src = gif_path,
+    contentType = "image/gif",
+    width = "500px",
+    alt = "Pokemon GIF",
+    style = "margin-top: -35px;"
+  )
+
+}, deleteFile = FALSE)
+```
+
 
 Base Stats
 ==========================
@@ -148,58 +115,81 @@ Base Stats
 Inputs {.sidebar}
 -------------------
 
-```{r, echo = FALSE}
-inputPanel(selectInput(
-  "input_type",
-  label = "Choose Pokemon Type: ",
-  choices = c("normal", "fighting", "flying", "poison", "ground", "rock", "bug", "ghost", "steel", "fire", "water", "grass", "electric", "psychic", "ice", "dragon", "fairy", "dark"),
-  selected = "normal"),
-  
+```{r, echo=FALSE}
+inputPanel(
   selectInput(
-  "which_stat",
-  label = "Choose Base Stat: ",
-  choices = c("HP", "Attack", "Defense", "Special Attack", "Special Defense", "Speed", "Base Stat Total"),
-  selected = "Base Stat Total")
-)
-  
+    "input_type",
+    label = "Choose Pokemon Type: ",
+    choices = c(
+      "normal", "fighting", "flying", "poison",
+      "ground", "rock", "bug", "ghost", "steel",
+      "fire", "water", "grass", "electric",
+      "psychic", "ice", "dragon", "fairy", "dark"
+    ),
+    selected = "normal"
+  ),
 
-uiOutput("top_pokemon_image")
+  selectInput(
+    "which_stat",
+    label = "Choose Base Stat: ",
+    choices = c(
+      "HP", "Attack", "Defense",
+      "Special Attack", "Special Defense",
+      "Speed", "Base Stat Total"
+    ),
+    selected = "Base Stat Total"
+  )
+)
+
+imageOutput("top_pokemon_image", height = "180px")
 ```
 
 ```{r, echo=FALSE}
-output$top_pokemon_image <- renderUI({
+
+output$top_pokemon_image <- renderImage({
 
   pokemon_images <- c(
-    "normal" = "pokemon/normal_snorlax.jpg",
-    "fighting" = "pokemon/fighting_poliwrath.png",
-    "flying" = "pokemon/flying_dragonite.png",
-    "poison" = "pokemon/poison_venusaur.png",
-    "ground" = "pokemon/ground_nidoqueen.png",
-    "rock" = "pokemon/rock_aerodactyl.png",
-    "bug" = "pokemon/bug_scyther.png",
-    "ghost" = "pokemon/ghost_gengar.jpg",
-    "steel" = "pokemon/stell_magneton.png",
-    "fire" = "pokemon/fire_moltres.png",
-    "water" = "pokemon/water_gyarados.png",
-    "grass" = "pokemon/grass_exeggutor.png",
-    "electric" = "pokemon/electric_zapdos.jpg",
-    "psychic" = "pokemon/psychic_mewtwo.png",
-    "ice" = "pokemon/ice_articuno.jpg",
-    "dragon" = "pokemon/dragon_dragonite.png",
-    "fairy" = "pokemon/fairy_clefable.png"
+    "normal" = "normal_snorlax.jpg",
+    "fighting" = "fighting_poliwrath.png",
+    "flying" = "flying_dragonite.png",
+    "poison" = "poison_venusaur.png",
+    "ground" = "ground_nidoqueen.png",
+    "rock" = "rock_aerodactyl.png",
+    "bug" = "bug_scyther.png",
+    "ghost" = "ghost_gengar.jpg",
+    "steel" = "stell_magneton.png",
+    "fire" = "fire_moltres.png",
+    "water" = "water_gyarados.png",
+    "grass" = "grass_exeggutor.png",
+    "electric" = "electric_zapdos.jpg",
+    "psychic" = "psychic_mewtwo.png",
+    "ice" = "ice_articuno.jpg",
+    "dragon" = "dragon_dragonite.png",
+    "fairy" = "fairy_clefable.png"
   )
 
   image_file <- pokemon_images[[input$input_type]]
 
   req(!is.null(image_file))
-  
-  tags$img(
-    src = image_file,
-    width = "180px",
-    style = "display: block; margin: auto;"
+
+  img_path <- normalizePath(
+    file.path("www", image_file),
+    mustWork = TRUE
   )
 
-})
+  list(
+    src = img_path,
+    contentType = if (grepl("\\.jpg$", img_path, ignore.case = TRUE)) {
+      "image/jpg"
+    } else {
+      "image/png"
+    },
+    width = "180px",
+    alt = input$input_type
+  )
+
+}, deleteFile = FALSE)
+
 ```
 
 Column
