@@ -86,15 +86,15 @@ Column
 -------------
 
 ```{r, echo=FALSE}
-imageOutput("pikachu_gif",
+imageOutput("pikachu_gif4",
             height = "300px")
 ```
 
 ```{r, echo=FALSE}
-output$pikachu_gif <- renderImage({
+output$pikachu_gif4 <- renderImage({
 
   gif_path <- normalizePath(
-    file.path("pikachu_gif.gif"),
+    file.path("pikachu_gif4.gif"),
     mustWork = TRUE
   )
 
@@ -787,15 +787,15 @@ Conclusion
 ==========================
 
 ```{r, echo=FALSE}
-imageOutput("pokemon_gif",
+imageOutput("pikachu_gif2",
             height = "300px")
 ```
 
 ```{r, echo=FALSE}
-output$pokemon_gif <- renderImage({
+output$pikachu_gif2 <- renderImage({
 
   gif_path <- normalizePath(
-    file.path("pokemon_gif.gif"),
+    file.path("pikachu_gif2.gif"),
     mustWork = TRUE
   )
 
@@ -809,3 +809,4 @@ output$pokemon_gif <- renderImage({
 
 }, deleteFile = FALSE)
 ```
+

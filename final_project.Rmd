@@ -1,14 +1,16 @@
 ---
 title: "Final Project: PokeStats"
 output: 
-  flexdashboard::flex_dashboard
-date: "2026-12-15"
+  flexdashboard::flex_dashboard:
+    theme: simplex
+date: "2026-12-21"
 runtime: shiny
-theme: minty
+vertical_layout: fill
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(warning= FALSE, message = FALSE)
 ```
 
 ```{r, include = FALSE}
@@ -21,12 +23,15 @@ library(plotly)
 library(readr)
 library(rvest)
 library(polite)
+library(ggplot2)
 library(httr2)
 library(httr)
 ```
 
 ```{r, include = FALSE}
 pokemon_data <- read_csv("pokemon_data.csv")
+mean_all_types <- read_csv("mean_all_types.csv")
+all_types <- read_csv("all_types.csv")
 ```
 
 
@@ -49,25 +54,6 @@ of_type <- function(type) {
 
 ```
 
-```{r, include = FALSE}
-# Iterating through all 18 types, merging into one tibble
-all_types <- list_rbind(map(types_vec, of_type))
-```
-
-```{r, include = FALSE}
-# Summary data showing avg. stats per type in Kanto
-mean_all_types <- all_types |>
-  group_by(category_type) |>
-    summarize(
-      mean_atk = mean(atk),  # Avg attack across all pkmn
-      mean_spatk = mean(spatk), # Avg sp. atk 
-      mean_def = mean(def),    # Avg defense
-      mean_spdef = mean(spdef),  # Avg spdef
-      mean_spd = mean(spd),   # Avg speed
-      mean_hp = mean(hp),    # Avg Health Points 
-      mean_bst = mean(bst))  # Avg Base Stat Total
-```
-
 
 Introduction
 ===========================
@@ -78,7 +64,8 @@ renderImage({
   list(src = "pokemon_logo.webp",
        alt = "This is a alternate text",
        wedth = 600,
-       height = 200)
+       height = 200,
+       style = "margin-left: 40px;")
 })
 ```
 
@@ -101,13 +88,37 @@ output$pikachu_gif4 <- renderImage({
   list(
     src = gif_path,
     contentType = "image/gif",
-    width = "500px",
+    width = "450px",
     alt = "Pikachu GIF",
-    style = "margin-top: -35px;"
+    style = "margin-left: 100px; margin-top: -50px;"
   )
 
 }, deleteFile = FALSE)
 ```
+
+Column
+-----------------------
+
+<div style="font-size: 18px; line-height: 1.5; margin-top: -100px; margin-left: -100px; margin-right: 100px;">
+
+**Welcome to the world of PokeStats!**
+
+This is an interactive website we made through the flexdashboard package in R where you can begin to explore and discover the world of Pokemon through data. Our information was scraped from the [PokeAPI application programming interface](https://pokeapi.co/) created by [Paul Hallett](https://github.com/phalt), a comprehensive database of all things Pokemon. We then picked out the individual battle statistics, types, height, weight, and names of all 151 original Kanto pokemon to work with. What are battle statistics? We can explain that later!
+
+Currently, PokeStats is only suited for comparisons of the original 151 pokemon from the Kanto region, since we wanted to see how much information and relationships could be drawn from a smaller sample size before moving onto the full picture. 
+
+Check out our various options to investigate Pokemon’s base stats, sizes, and strengths through interactive visualizations and comparisons.
+
+You can explore:
+
+- Base stat differentials
+- Size and strength
+- A table consisting of all 151 pokemon and their stats…
+And more!
+
+Whether you are curious about which Pokemon type has the highest stats or wondering if bigger is actually better in a Pokemon battle, PokeStats will let you explore the data and find out!
+
+</div>
 
 
 Base Stats
@@ -182,7 +193,8 @@ output$top_pokemon_image <- renderImage({
     "psychic" = "psychic_mewtwo.png",
     "ice" = "ice_articuno.jpg",
     "dragon" = "dragon_dragonite.png",
-    "fairy" = "fairy_clefable.png"
+    "fairy" = "fairy_clefable.png",
+    "dark" = "dark_type.png"
   )
 
   image_file <- pokemon_images[[input$input_type]]
@@ -209,12 +221,35 @@ output$top_pokemon_image <- renderImage({
 
 ```
 
+**Commentary text:**
+
+Stats (battle statistics) are parameters that each pokemon has. Since Pokemon are magical creatures, they can get stronger by fighting each other! When they battle, the strength that they have can be measured on the summary screen in-game. There are 6 parameters, or, ‘stats’, being [HP, Attack, Defense, Special Attack, Special Defense, and Speed](https://bulbapedia.bulbagarden.net/wiki/Stat). Each pokemon also has ‘base’ stats that are inherent to each species of pokemon. So to start, try messing around by choosing a specific type and stat to compare all pokemon of a given type against!
+
+A [type](https://bulbapedia.bulbagarden.net/wiki/Type) is an attribute that each pokemon has, giving them advantages and disadvantages when fighting other pokemon. We’ve listed all 18 for you in the dropdown menu!
+
+Top graph: 
+This is a bar chart showing the base stat total by different Pokemon types. On the x-axis are the individual pokemon species in that type, and base stat total (include 6 specific stats) represents y-axis. The viewers can select the type (18 in total) they would like to explore from the sidebar on the left. Whenever the type is changed, the image on the left-hand side updates accordingly. The Pokemon shown in the image is the one with the highest base stat total in that specific type!
+
+Bottom graph: 
+This is a bar chart showing the average base stat total of all 18 Pokemon types. Each type is an individual bar on the x-axis, and an average base stat is shown on the y-axis. 
+The viewers can select the specific base stats they would like to explore from the sidebar. 
+
 
 Column
 ---------------------------
 
-```{r, echo = FALSE}
+```{r, echo = FALSE, warning = FALSE}
 renderPlot({
+  
+  if (input$input_type == "dark") {
+    ggplot() +
+      theme_void() +
+      geom_text(aes(0, 0, 
+                    label = "No dark type pokemon were in Generation 1!",
+                    size = 20), show.legend = FALSE) +
+      labs(x = NULL, size = NULL)
+  } else {
+    
   if (input$which_stat == "HP") {
   of_type(input$input_type)  |>
     ggplot(aes(
@@ -245,7 +280,8 @@ renderPlot({
     labs(
       title = str_c("HP Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Health Points (HP)"
+      y = "Health Points (HP)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -325,7 +361,8 @@ renderPlot({
     labs(
       title = str_c("Defense Stat Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Defense (DEF)"
+      y = "Defense (DEF)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -366,7 +403,8 @@ renderPlot({
     labs(
       title = str_c("Special Attack Stat Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Special Attack (SP. ATK)"
+      y = "Special Attack (SP. ATK)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -407,7 +445,8 @@ renderPlot({
     labs(
       title = str_c("Special Defense Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Special Defense (SP. DEF)"
+      y = "Special Defense (SP. DEF)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -448,7 +487,8 @@ renderPlot({
     labs(
       title = str_c("Speed Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Speed (SPD)"
+      y = "Speed (SPD)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -487,7 +527,8 @@ renderPlot({
     labs(
       title = str_c("Base Stat Totals of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Base Stat Total (BST)"
+      y = "Base Stat Total (BST)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -497,6 +538,7 @@ renderPlot({
         size = 7
       ))
 
+}
   }
 })
 ```
@@ -535,7 +577,8 @@ renderPlot({
     labs(
       title = "Average Attack Stat by Pokemon Type",
       x = "Type",
-      y = "Attack Stat"
+      y = "Attack Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -574,7 +617,8 @@ renderPlot({
     labs(
       title = "Average Defense Stat by Pokemon Type",
       x = "Type",
-      y = "Defense Stat"
+      y = "Defense Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -613,7 +657,8 @@ renderPlot({
     labs(
       title = "Average Sp. Atk Stat by Pokemon Type",
       x = "Type",
-      y = "Special Attack Stat"
+      y = "Special Attack Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -652,7 +697,8 @@ renderPlot({
     labs(
       title = "Average Special Defense Stat by Pokemon Type",
       x = "Type",
-      y = "Special Defense Stat"
+      y = "Special Defense Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -691,7 +737,8 @@ renderPlot({
     labs(
       title = "Average Speed Stat by Pokemon Type",
       x = "Type",
-      y = "Speed Stat"
+      y = "Speed Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -730,7 +777,8 @@ renderPlot({
     labs(
       title = "Average HP by Pokemon Type",
       x = "Type",
-      y = "Health Points"
+      y = "Health Points",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -769,7 +817,8 @@ renderPlot({
     labs(
       title = "Average Base Stat Total by Pokemon Type",
       x = "Type",
-      y = "Base Stat Total"
+      y = "Base Stat Total",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -785,7 +834,7 @@ renderPlot({
 Size and Strengths
 ==========================
 
-Inputs
+Inputs 
 ----------------------
 
 ```{r, echo = FALSE}
@@ -796,11 +845,14 @@ inputPanel(
 uiOutput("pokemon_plot")
 ```
 
+Column
+---------------------
 
 ```{r, echo = FALSE}
 
 # Decide which type of plot to display
-output$pokemon_plot <- renderUI({
+output$pokemon_plot <- renderUI(
+  {
 
   if (input$height_weight == "Both") {
     plotlyOutput("pokemon_3d")
@@ -813,7 +865,8 @@ output$pokemon_plot <- renderUI({
 
 
 # 2D plots: Height and Weight
-output$pokemon_2d <- renderPlot({
+output$pokemon_2d <- renderPlot(
+  {
 
   if (input$height_weight == "Height") {
 
@@ -875,11 +928,32 @@ output$pokemon_3d <- renderPlotly({
 })
 ```
 
+<div style="font-size: 15px; line-height: 1.5; margin-top: 100; margin-left: 100px; margin-right: 100px;">
+
+**Commentary text:**
+
+Height: 
+
+This is a scatter plot showing the relationship between height and base stat total. There is a slight positive correlation between height and base stat total. The unit for height is in decimeters (1 dm = 3.93 inches). 
+
+Weight:  
+
+This is a scatter plot showing the relationship between weight and base stat total. There is a slight positive correlation between weight and base stat total. The unit for weight is hectograms (1 hg = 0.22 lbs). 
+
+Both: 
+
+This is a three dimensional graph that shows the relationship between height, weight and base stat total, allowing viewers to compare these three values in a single chart. 
+
+
+You would assume that heavier Pokemon should move more slowly and have a lower speed stat, but in reality, their stats don’t seem to be affected. We hypothesized that most Pokemon were assigned their base stat values before being given height and weight values, since a pokemon’s stats in battle were more relevant in the original Red, Blue, and Yellow games compared to their physical sizes. Thus, there might have been some oversight in how these aspects are matched, which could be an indicator why there is only a slight correlation between height and weight in both charts. 
+
+As mentioned on the (webpage Serebii)[https://www.serebii.net/games/weight.shtml], it was only in the games Ruby, Sapphire, and Emerald in the third generation that weight started directly factoring into pokemon battles since certain moves dealt more damage if an opposing pokemon weighed more. 
+</div>
 
 In-Type Comparisons
 ==========================
 
-Inputs
+Inputs {.sidebar}
 ----------------------
 
 ```{r, echo= FALSE}
@@ -890,7 +964,9 @@ inputPanel(
 
 ```
 
-Column
+This is a table of all pokemon of a specific type for your own perusal in case you want to run your own calculations on the raw data. You can select ‘see all’ to see all the generation 1 pokemon! As an aside, the dark type [did not exist in Generation 1](https://bulbapedia.bulbagarden.net/wiki/Dark_(type)) and was only added with the second games, but unlike the other types that were added later (Steel, Fairy), no pokemon were retroactively given the dark typing. 
+
+Column 
 ---------------------
 
 ```{r, echo = FALSE}
@@ -901,7 +977,8 @@ renderTable(
 } else if (input$types == "dark") {
   print("No dark type pokemon were in Generation 1!")
 } else {
-  of_type(input$types) 
+  of_type(input$types) |>
+    select(-category_type)
 }
   
 )
@@ -909,307 +986,11 @@ renderTable(
 
 ```
 
-
-Average Battle Strength 
+Conclusion
 ==========================
-Inputs
----------------------
-```{r, echo = FALSE}
-inputPanel(
-  selectInput(
-  "of_stat",
-  label = "Choose Base Stat: ",
-  choices = c("HP", "Attack", "Defense", "Special Attack", "Special Defense", "Speed", "Base Stat Total"),
-  selected = "Base Stat Total")
-  )
-
-```
 
 Column
 -----------------
-
-```{r, echo = FALSE}
-renderPlot({
-  
-   if (input$of_stat == "Attack") {
-  mean_all_types  |>
-    ggplot(aes(
-      x = reorder(category_type, mean_atk),
-      y = mean_atk,
-      fill = category_type
-    )) +
-    geom_col() +
-      scale_fill_manual(values = c("normal" = "ivory2",
-                                    "fire" = "darkorange1",
-                                    "water" = "dodgerblue",
-                                    "grass" = "springgreen",
-                                    "ground" = "tan4",
-                                    "rock" = "bisque3",
-                                    "steel" = "lightcyan3",
-                                    "ice" = "paleturquoise1",
-                                    "electric" = "yellow1",
-                                    "dragon" = "midnightblue",
-                                    "dark" = "gray6",
-                                    "ghost" = "magenta4",
-                                    "psychic" = "deeppink",
-                                    "fighting" = "lightsalmon2",
-                                    "poison" = "darkorchid1",
-                                    "bug" = "chartreuse",
-                                    "flying" = "paleturquoise3",
-                                    "fairy" = "pink"
-                                    )) +
-    labs(
-      title = "Average Attack Stat by Pokemon Type",
-      x = "Type",
-      y = "Attack Stat"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1,
-        size = 8
-      ))
-} else if (input$of_stat == "Defense") {
-  mean_all_types  |>
-    ggplot(aes(
-      x = reorder(category_type, mean_def),
-      y = mean_def,
-      fill = category_type
-    )) +
-    geom_col() +
-      scale_fill_manual(values = c("normal" = "ivory2",
-                                    "fire" = "darkorange1",
-                                    "water" = "dodgerblue",
-                                    "grass" = "springgreen",
-                                    "ground" = "tan4",
-                                    "rock" = "bisque3",
-                                    "steel" = "lightcyan3",
-                                    "ice" = "paleturquoise1",
-                                    "electric" = "yellow1",
-                                    "dragon" = "midnightblue",
-                                    "dark" = "gray6",
-                                    "ghost" = "magenta4",
-                                    "psychic" = "deeppink",
-                                    "fighting" = "lightsalmon2",
-                                    "poison" = "darkorchid1",
-                                    "bug" = "chartreuse",
-                                    "flying" = "paleturquoise3",
-                                    "fairy" = "pink"
-                                    )) +
-    labs(
-      title = "Average Defense Stat by Pokemon Type",
-      x = "Type",
-      y = "Defense Stat"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1,
-        size = 8
-      ))
-} else if (input$of_stat == "Special Attack") {
-  mean_all_types  |>
-    ggplot(aes(
-      x = reorder(category_type, mean_spatk),
-      y = mean_spatk,
-      fill = category_type
-    )) +
-    geom_col() +
-      scale_fill_manual(values = c("normal" = "ivory2",
-                                    "fire" = "darkorange1",
-                                    "water" = "dodgerblue",
-                                    "grass" = "springgreen",
-                                    "ground" = "tan4",
-                                    "rock" = "bisque3",
-                                    "steel" = "lightcyan3",
-                                    "ice" = "paleturquoise1",
-                                    "electric" = "yellow1",
-                                    "dragon" = "midnightblue",
-                                    "dark" = "gray6",
-                                    "ghost" = "magenta4",
-                                    "psychic" = "deeppink",
-                                    "fighting" = "lightsalmon2",
-                                    "poison" = "darkorchid1",
-                                    "bug" = "chartreuse",
-                                    "flying" = "paleturquoise3",
-                                    "fairy" = "pink"
-                                    )) +
-    labs(
-      title = "Average Sp. Atk Stat by Pokemon Type",
-      x = "Type",
-      y = "Special Attack Stat"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1,
-        size = 8
-      ))
-} else if (input$of_stat == "Special Defense") {
-  mean_all_types  |>
-    ggplot(aes(
-      x = reorder(category_type, mean_spdef),
-      y = mean_spdef,
-      fill = category_type
-    )) +
-    geom_col() +
-      scale_fill_manual(values = c("normal" = "ivory2",
-                                    "fire" = "darkorange1",
-                                    "water" = "dodgerblue",
-                                    "grass" = "springgreen",
-                                    "ground" = "tan4",
-                                    "rock" = "bisque3",
-                                    "steel" = "lightcyan3",
-                                    "ice" = "paleturquoise1",
-                                    "electric" = "yellow1",
-                                    "dragon" = "midnightblue",
-                                    "dark" = "gray6",
-                                    "ghost" = "magenta4",
-                                    "psychic" = "deeppink",
-                                    "fighting" = "lightsalmon2",
-                                    "poison" = "darkorchid1",
-                                    "bug" = "chartreuse",
-                                    "flying" = "paleturquoise3",
-                                    "fairy" = "pink"
-                                    )) +
-    labs(
-      title = "Average Special Defense Stat by Pokemon Type",
-      x = "Type",
-      y = "Special Defense Stat"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1,
-        size = 8
-      ))
-} else if (input$of_stat == "Speed") {
-  mean_all_types  |>
-    ggplot(aes(
-      x = reorder(category_type, mean_spd),
-      y = mean_spd,
-      fill = category_type
-    )) +
-    geom_col() +
-      scale_fill_manual(values = c("normal" = "ivory2",
-                                    "fire" = "darkorange1",
-                                    "water" = "dodgerblue",
-                                    "grass" = "springgreen",
-                                    "ground" = "tan4",
-                                    "rock" = "bisque3",
-                                    "steel" = "lightcyan3",
-                                    "ice" = "paleturquoise1",
-                                    "electric" = "yellow1",
-                                    "dragon" = "midnightblue",
-                                    "dark" = "gray6",
-                                    "ghost" = "magenta4",
-                                    "psychic" = "deeppink",
-                                    "fighting" = "lightsalmon2",
-                                    "poison" = "darkorchid1",
-                                    "bug" = "chartreuse",
-                                    "flying" = "paleturquoise3",
-                                    "fairy" = "pink"
-                                    )) +
-    labs(
-      title = "Average Speed Stat by Pokemon Type",
-      x = "Type",
-      y = "Speed Stat"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1,
-        size = 8
-      ))
-} else if (input$of_stat == "HP") {
-  mean_all_types  |>
-    ggplot(aes(
-      x = reorder(category_type, mean_hp),
-      y = mean_hp,
-      fill = category_type
-    )) +
-    geom_col() +
-      scale_fill_manual(values = c("normal" = "ivory2",
-                                    "fire" = "darkorange1",
-                                    "water" = "dodgerblue",
-                                    "grass" = "springgreen",
-                                    "ground" = "tan4",
-                                    "rock" = "bisque3",
-                                    "steel" = "lightcyan3",
-                                    "ice" = "paleturquoise1",
-                                    "electric" = "yellow1",
-                                    "dragon" = "midnightblue",
-                                    "dark" = "gray6",
-                                    "ghost" = "magenta4",
-                                    "psychic" = "deeppink",
-                                    "fighting" = "lightsalmon2",
-                                    "poison" = "darkorchid1",
-                                    "bug" = "chartreuse",
-                                    "flying" = "paleturquoise3",
-                                    "fairy" = "pink"
-                                    )) +
-    labs(
-      title = "Average HP by Pokemon Type",
-      x = "Type",
-      y = "Health Points"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1,
-        size = 8
-      ))
-} else {
-  mean_all_types  |>
-    ggplot(aes(
-      x = reorder(category_type, mean_bst),
-      y = mean_bst,
-      fill = category_type
-    )) +
-    geom_col() +
-      scale_fill_manual(values = c("normal" = "ivory2",
-                                    "fire" = "darkorange1",
-                                    "water" = "dodgerblue",
-                                    "grass" = "springgreen",
-                                    "ground" = "tan4",
-                                    "rock" = "bisque3",
-                                    "steel" = "lightcyan3",
-                                    "ice" = "paleturquoise1",
-                                    "electric" = "yellow1",
-                                    "dragon" = "midnightblue",
-                                    "dark" = "gray6",
-                                    "ghost" = "magenta4",
-                                    "psychic" = "deeppink",
-                                    "fighting" = "lightsalmon2",
-                                    "poison" = "darkorchid1",
-                                    "bug" = "chartreuse",
-                                    "flying" = "paleturquoise3",
-                                    "fairy" = "pink"
-                                    )) +
-    labs(
-      title = "Average Base Stat Total by Pokemon Type",
-      x = "Type",
-      y = "Base Stat Total"
-    ) +
-    theme_minimal() +
-    theme(
-      axis.text.x = element_text(
-        angle = 45,
-        hjust = 1,
-        size = 8
-      ))
-}
-  })
-```
-
-Conclusion
-==========================
 
 ```{r, echo=FALSE}
 imageOutput("pikachu_gif2",
@@ -1229,9 +1010,40 @@ output$pikachu_gif2 <- renderImage({
     contentType = "image/gif",
     width = "500px",
     alt = "Pikachu GIF",
-    style = "margin-top: -35px;"
+    style = "margin-top: 100px; margin-left: 50px;"
   )
 
 }, deleteFile = FALSE)
 ```
 
+Column
+--------------------
+
+<div style="font-size: 22px; line-height: 1.5; margin-top: 100px; margin-left: -100px; margin-right: 50px;">
+
+**Good luck on your Pokemon journey, trainers!!**
+
+By exploring the original 151 Kanto Pokemon, we were able to look beyond their appearances and discover interesting patterns in their base stats, types, height and weight. From comparing the strength of different Pokemon types to investigating whether size is related to strength, we used our data visualizations to uncover relationships that might not be obvious at first glance. 
+
+
+Although our project focuses on just the original 151 Pokémon, it offers a starting point for exploring the many possibilities of Pokémon data. There is still so much more to discover in the world of Pokemon!
+
+
+Thanks for exploring PokeStats. 😊
+
+·
+
+
+·
+
+·
+
+·
+
+·
+
+·
+
+Our code source: [Github Repo](https://github.com/zhu10-cmd/SDS_264_Project2/blob/main/final_project.Rmd)
+
+</div>
