@@ -86,15 +86,15 @@ Column
 -------------
 
 ```{r, echo=FALSE}
-imageOutput("pokemon_gif",
+imageOutput("pikachu_gif",
             height = "300px")
 ```
 
 ```{r, echo=FALSE}
-output$pokemon_gif <- renderImage({
+output$pikachu_gif <- renderImage({
 
   gif_path <- normalizePath(
-    file.path("pokemon_gif.gif"),
+    file.path("pikachu_gif.gif"),
     mustWork = TRUE
   )
 
@@ -102,7 +102,7 @@ output$pokemon_gif <- renderImage({
     src = gif_path,
     contentType = "image/gif",
     width = "500px",
-    alt = "Pokemon GIF",
+    alt = "Pikachu GIF",
     style = "margin-top: -35px;"
   )
 
@@ -786,12 +786,26 @@ renderPlot({
 Conclusion
 ==========================
 
-```{r, echo = FALSE}
-#pokemon logo immage
-renderImage({
-  list(src = "all_pokemons.avif",
-       alt = "This is a alternate text",
-       wedth = 600,
-       height = 200)
-})
+```{r, echo=FALSE}
+imageOutput("pokemon_gif",
+            height = "300px")
+```
+
+```{r, echo=FALSE}
+output$pokemon_gif <- renderImage({
+
+  gif_path <- normalizePath(
+    file.path("pokemon_gif.gif"),
+    mustWork = TRUE
+  )
+
+  list(
+    src = gif_path,
+    contentType = "image/gif",
+    width = "500px",
+    alt = "Pikachu GIF",
+    style = "margin-top: -35px;"
+  )
+
+}, deleteFile = FALSE)
 ```
