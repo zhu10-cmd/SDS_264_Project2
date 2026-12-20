@@ -71,6 +71,7 @@ mean_all_types <- all_types |>
 
 Introduction
 ===========================
+
 ```{r, echo = FALSE}
 #pokemon logo immage
 renderImage({
@@ -85,15 +86,15 @@ Column
 -------------
 
 ```{r, echo=FALSE}
-imageOutput("pokemon_gif",
+imageOutput("pikachu_gif4",
             height = "300px")
 ```
 
 ```{r, echo=FALSE}
-output$pokemon_gif <- renderImage({
+output$pikachu_gif4 <- renderImage({
 
   gif_path <- normalizePath(
-    file.path("pokemon_gif.gif"),
+    file.path("pikachu_gif4.gif"),
     mustWork = TRUE
   )
 
@@ -101,7 +102,7 @@ output$pokemon_gif <- renderImage({
     src = gif_path,
     contentType = "image/gif",
     width = "500px",
-    alt = "Pokemon GIF",
+    alt = "Pikachu GIF",
     style = "margin-top: -35px;"
   )
 
@@ -116,6 +117,8 @@ Inputs {.sidebar}
 -------------------
 
 ```{r, echo=FALSE}
+
+# Pokémon Type selection
 inputPanel(
   selectInput(
     "input_type",
@@ -129,9 +132,22 @@ inputPanel(
     selected = "normal"
   ),
 
+  # First chart's statistic
   selectInput(
     "which_stat",
     label = "Choose Base Stat: ",
+    choices = c(
+      "HP", "Attack", "Defense",
+      "Special Attack", "Special Defense",
+      "Speed", "Base Stat Total"
+    ),
+    selected = "Base Stat Total"
+  ),
+
+  # Second chart's statistic
+  selectInput(
+    "of_stat",
+    label = "Choose Average Stat: ",
     choices = c(
       "HP", "Attack", "Defense",
       "Special Attack", "Special Defense",
@@ -142,6 +158,7 @@ inputPanel(
 )
 
 imageOutput("top_pokemon_image", height = "180px")
+
 ```
 
 ```{r, echo=FALSE}
@@ -192,8 +209,9 @@ output$top_pokemon_image <- renderImage({
 
 ```
 
+
 Column
------------------
+---------------------------
 
 ```{r, echo = FALSE}
 renderPlot({
@@ -483,6 +501,287 @@ renderPlot({
 })
 ```
 
+
+```{r, echo = FALSE}
+renderPlot({
+  
+   if (input$of_stat == "Attack") {
+  mean_all_types  |>
+    ggplot(aes(
+      x = reorder(category_type, mean_atk),
+      y = mean_atk,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Average Attack Stat by Pokemon Type",
+      x = "Type",
+      y = "Attack Stat"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        size = 8
+      ))
+} else if (input$of_stat == "Defense") {
+  mean_all_types  |>
+    ggplot(aes(
+      x = reorder(category_type, mean_def),
+      y = mean_def,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Average Defense Stat by Pokemon Type",
+      x = "Type",
+      y = "Defense Stat"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        size = 8
+      ))
+} else if (input$of_stat == "Special Attack") {
+  mean_all_types  |>
+    ggplot(aes(
+      x = reorder(category_type, mean_spatk),
+      y = mean_spatk,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Average Sp. Atk Stat by Pokemon Type",
+      x = "Type",
+      y = "Special Attack Stat"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        size = 8
+      ))
+} else if (input$of_stat == "Special Defense") {
+  mean_all_types  |>
+    ggplot(aes(
+      x = reorder(category_type, mean_spdef),
+      y = mean_spdef,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Average Special Defense Stat by Pokemon Type",
+      x = "Type",
+      y = "Special Defense Stat"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        size = 8
+      ))
+} else if (input$of_stat == "Speed") {
+  mean_all_types  |>
+    ggplot(aes(
+      x = reorder(category_type, mean_spd),
+      y = mean_spd,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Average Speed Stat by Pokemon Type",
+      x = "Type",
+      y = "Speed Stat"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        size = 8
+      ))
+} else if (input$of_stat == "HP") {
+  mean_all_types  |>
+    ggplot(aes(
+      x = reorder(category_type, mean_hp),
+      y = mean_hp,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Average HP by Pokemon Type",
+      x = "Type",
+      y = "Health Points"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        size = 8
+      ))
+} else {
+  mean_all_types  |>
+    ggplot(aes(
+      x = reorder(category_type, mean_bst),
+      y = mean_bst,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink"
+                                    )) +
+    labs(
+      title = "Average Base Stat Total by Pokemon Type",
+      x = "Type",
+      y = "Base Stat Total"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 45,
+        hjust = 1,
+        size = 8
+      ))
+}
+  })
+```
+
 Size and Strengths
 ==========================
 
@@ -497,8 +796,7 @@ inputPanel(
 uiOutput("pokemon_plot")
 ```
 
-Column
----------------------
+
 ```{r, echo = FALSE}
 
 # Decide which type of plot to display
@@ -913,12 +1211,27 @@ renderPlot({
 Conclusion
 ==========================
 
-```{r, echo = FALSE}
-#pokemon logo immage
-renderImage({
-  list(src = "all_pokemons.avif",
-       alt = "This is a alternate text",
-       wedth = 600,
-       height = 200)
-})
+```{r, echo=FALSE}
+imageOutput("pikachu_gif2",
+            height = "300px")
 ```
+
+```{r, echo=FALSE}
+output$pikachu_gif2 <- renderImage({
+
+  gif_path <- normalizePath(
+    file.path("pikachu_gif2.gif"),
+    mustWork = TRUE
+  )
+
+  list(
+    src = gif_path,
+    contentType = "image/gif",
+    width = "500px",
+    alt = "Pikachu GIF",
+    style = "margin-top: -35px;"
+  )
+
+}, deleteFile = FALSE)
+```
+
