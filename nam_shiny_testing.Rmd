@@ -31,54 +31,9 @@ library(httr)
 ```
 
 ```{r, include = FALSE}
-#data cleaning
-#only pic the 151 pokemons from the first generation
-pokemon_data <- tibble(
-  name = character(151),    # Pokemon's name
-  height = numeric(151),    # height
-  weight = numeric(151),    # weight
-  type1 = character(151),   # first type
-  type2 = character(151),   # second type (if applicable)
-  hp = numeric(151),        # health
-  atk = numeric(151),       # physical attack
-  def = numeric(151),       # physical defense
-  spatk = numeric(151),     # special attack
-  spdef = numeric(151),     # special defense
-  spd = numeric(151),       # speed
-  bst = numeric(151) )     # stat sum of hp through spd - batter strength
-
-for (i in 1:151) {
-  
-  url <- str_c("https://pokeapi.co/api/v2/pokemon/", i)
-
-  pokemon_response <- GET(url)
-  details <- content(pokemon_response, "parsed")
-  
- pokemon_data$type1[i] <- details$types[[1]]$type$name
- #if the Pokemon has one more type, that type will be put into type2 column
- if(length(details$types) >= 2)
-   {pokemon_data$type2[i] <- details$types[[2]]$type$name}
- else
-   #if no second type, the type2 column will be NA
-   {pokemon_data$type2[i] <- NA}
-
-  pokemon_data$name[i] <- details$name
-  pokemon_data$height[i] <- details$height
-  pokemon_data$weight[i] <- details$weight
-
-  #can maybe put in for loop
-  #drag out the detial information from states
-  pokemon_data$hp[[i]] <- details$stats[[1]]$base_stat
-  pokemon_data$atk[i] <- details$stats[[2]]$base_stat
-  pokemon_data$def[i] <- details$stats[[3]]$base_stat
-  pokemon_data$spatk[i] <- details$stats[[4]]$base_stat
-  pokemon_data$spdef[i] <- details$stats[[5]]$base_stat
-  pokemon_data$spd[i] <- details$stats[[6]]$base_stat
-  pokemon_data$bst[i] <- pokemon_data$hp[i][[1]] + pokemon_data$atk[i][[1]] + pokemon_data$def[i][[1]] + pokemon_data$spatk[i][[1]] + pokemon_data$spdef[i][[1]] + pokemon_data$spd[i][[1]]
-}
-
-
-pokemon_data
+pokemon_data <- read_csv("pokemon_data.csv")
+mean_all_types <- read_csv("mean_all_types.csv")
+all_types <- read_csv("all_types.csv")
 
 ```
 
@@ -96,25 +51,6 @@ of_type <- function(type) {
   return(df1)
 }
 
-```
-
-```{r, include = FALSE}
-# Iterating through all 18 types, merging into one tibble
-all_types <- list_rbind(map(types_vec, of_type))
-```
-
-```{r, include = FALSE}
-# Summary data showing avg. stats per type in Kanto
-mean_all_types <- all_types |>
-  group_by(category_type) |>
-    summarize(
-      mean_atk = mean(atk),  # Avg attack across all pkmn
-      mean_spatk = mean(spatk), # Avg sp. atk 
-      mean_def = mean(def),    # Avg defense
-      mean_spdef = mean(spdef),  # Avg spdef
-      mean_spd = mean(spd),   # Avg speed
-      mean_hp = mean(hp),    # Avg Health Points 
-      mean_bst = mean(bst))  # Avg Base Stat Total
 ```
 
 

@@ -177,7 +177,8 @@ mean_all_types <- all_types |>
       mean_def = mean(def),    # Avg defense
       mean_spdef = mean(spdef),  # Avg spdef
       mean_spd = mean(spd),   # Avg speed
-      mean_hp = mean(hp))    # Avg Health Points 
+      mean_hp = mean(hp),    # Avg Health Points 
+      mean_bst = mean(bst))  # Avg Base Stat Total
 ```
 
 ```{r}
