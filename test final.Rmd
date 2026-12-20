@@ -118,7 +118,7 @@ renderPlot({
       fill = category_type
     )) +
     geom_col() +
-      scale_color_manual(values = c("normal" = "ivory2",
+      scale_fill_manual(values = c("normal" = "ivory2",
                                     "fire" = "darkorange1",
                                     "water" = "dodgerblue",
                                     "grass" = "springgreen",
@@ -158,7 +158,7 @@ renderPlot({
       fill = category_type
     )) +
     geom_col() +
-      scale_color_manual(values = c("normal" = "ivory2",
+      scale_fill_manual(values = c("normal" = "ivory2",
                                     "fire" = "darkorange1",
                                     "water" = "dodgerblue",
                                     "grass" = "springgreen",
@@ -215,4 +215,133 @@ renderPlot({
         hjust = 1,
         size = 7
       ))
+      
+      
+```{r}
+all_types |>
+    ggplot(aes(
+      x = reorder(name, bst),
+      y = bst,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink",
+                                    "all" = "linen"
+                                    )) +
+    labs(
+      title = "Battle Strength by Pokemon Type",
+      x = "Pokemon",
+      y = "Battle Strength (BST)"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 90,
+        hjust = 1,
+        size = 7
+      ))
+```
+
+```{r}
+of_type("water")  |>
+    ggplot(aes(
+      x = reorder(name, bst),
+      y = bst,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink",
+                                   "all" = "linen"
+                                    )) +
+    labs(
+      title = "Battle Strength by Pokemon Type",
+      x = "Pokemon",
+      y = "Battle Strength (BST)"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 90,
+        hjust = 1,
+        size = 7
+      ))
+```
+
+
+```{r}
+renderPlot({
+  of_type(input$input_type)  |>
+    ggplot(aes(
+      x = reorder(name, bst),
+      y = bst,
+      fill = category_type
+    )) +
+    geom_col() +
+      scale_fill_manual(values = c("normal" = "ivory2",
+                                    "fire" = "darkorange1",
+                                    "water" = "dodgerblue",
+                                    "grass" = "springgreen",
+                                    "ground" = "tan4",
+                                    "rock" = "bisque3",
+                                    "steel" = "lightcyan3",
+                                    "ice" = "paleturquoise1",
+                                    "electric" = "yellow1",
+                                    "dragon" = "midnightblue",
+                                    "dark" = "gray6",
+                                    "ghost" = "magenta4",
+                                    "psychic" = "deeppink",
+                                    "fighting" = "lightsalmon2",
+                                    "poison" = "darkorchid1",
+                                    "bug" = "chartreuse",
+                                    "flying" = "paleturquoise3",
+                                    "fairy" = "pink",
+                                    )) +
+    labs(
+      title = "Battle Strength by Pokemon Type",
+      x = "Pokemon",
+      y = "Battle Strength (BST)"
+    ) +
+    theme_minimal() +
+    theme(
+      axis.text.x = element_text(
+        angle = 90,
+        hjust = 1,
+        size = 7
+      ))
+})
+```
 
