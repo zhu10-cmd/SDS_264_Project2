@@ -138,7 +138,7 @@ renderPlot({
       theme_void() +
       geom_text(aes(0, 0, 
                     label = "No dark type pokemon were in Generation 1!",
-                    size = 20)) +
+                    size = 20), show.legend = FALSE) +
     labs(x = NULL,
          size = NULL)
   } else {
@@ -172,7 +172,8 @@ renderPlot({
     labs(
       title = str_c("HP Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Health Points (HP)"
+      y = "Health Points (HP)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -211,7 +212,8 @@ renderPlot({
     labs(
       title = str_c("Attack Stat Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Attack (ATK)"
+      y = "Attack (ATK)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -252,7 +254,8 @@ renderPlot({
     labs(
       title = str_c("Defense Stat Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Defense (DEF)"
+      y = "Defense (DEF)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -293,7 +296,8 @@ renderPlot({
     labs(
       title = str_c("Special Attack Stat Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Special Attack (SP. ATK)"
+      y = "Special Attack (SP. ATK)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -334,7 +338,8 @@ renderPlot({
     labs(
       title = str_c("Special Defense Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Special Defense (SP. DEF)"
+      y = "Special Defense (SP. DEF)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -375,7 +380,8 @@ renderPlot({
     labs(
       title = str_c("Speed Comparisons of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Speed (SPD)"
+      y = "Speed (SPD)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -414,7 +420,8 @@ renderPlot({
     labs(
       title = str_c("Base Stat Totals of the ", str_to_title(input$input_type), " Type"),
       x = "Pokemon",
-      y = "Base Stat Total (BST)"
+      y = "Base Stat Total (BST)",
+      fill = "Type"
     ) +
     theme_minimal() +
     theme(
@@ -527,16 +534,16 @@ Column
 ---------------------
 
 
-```{r, echo = FALSE}
+```{r, echo = FALSE, results = "asis"}
 renderTable(
   
   if (input$types == "see all") {
-  pokemon_data
+  pokemon_data 
 } else if (input$types == "dark") {
   print("No dark type pokemon were in Generation 1!")
 } else {
   of_type(input$types) |>
-    select(-category_type)
+    select(-category_type) 
 }
   
 )
@@ -596,7 +603,8 @@ renderPlot({
     labs(
       title = "Average Attack Stat by Pokemon Type",
       x = "Type",
-      y = "Attack Stat"
+      y = "Attack Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -635,7 +643,8 @@ renderPlot({
     labs(
       title = "Average Defense Stat by Pokemon Type",
       x = "Type",
-      y = "Defense Stat"
+      y = "Defense Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -674,7 +683,8 @@ renderPlot({
     labs(
       title = "Average Sp. Atk Stat by Pokemon Type",
       x = "Type",
-      y = "Special Attack Stat"
+      y = "Special Attack Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -713,7 +723,8 @@ renderPlot({
     labs(
       title = "Average Special Defense Stat by Pokemon Type",
       x = "Type",
-      y = "Special Defense Stat"
+      y = "Special Defense Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -752,7 +763,8 @@ renderPlot({
     labs(
       title = "Average Speed Stat by Pokemon Type",
       x = "Type",
-      y = "Speed Stat"
+      y = "Speed Stat",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -791,7 +803,8 @@ renderPlot({
     labs(
       title = "Average HP by Pokemon Type",
       x = "Type",
-      y = "Health Points"
+      y = "Health Points",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
@@ -830,7 +843,8 @@ renderPlot({
     labs(
       title = "Average Base Stat Total by Pokemon Type",
       x = "Type",
-      y = "Base Stat Total"
+      y = "Base Stat Total",
+      fill = "Types"
     ) +
     theme_minimal() +
     theme(
