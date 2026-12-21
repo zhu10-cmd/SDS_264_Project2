@@ -32,6 +32,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ```{r, include = FALSE}
+# Necessary packages
 library(flexdashboard)
 library(shiny)
 library(httr)
@@ -46,6 +47,7 @@ library(httr)
 ```
 
 ```{r, include = FALSE}
+# Importing CSV files for faster runtime
 pokemon_data <- read_csv("pokemon_data.csv")
 mean_all_types <- read_csv("mean_all_types.csv")
 all_types <- read_csv("all_types.csv")
@@ -76,7 +78,7 @@ Introduction
 ===========================
 
 ```{r, echo = FALSE}
-#pokemon logo immage
+#pokemon logo image, at top of page
 renderImage({
   list(src = "pokemon_logo.webp",
        alt = "This is a alternate text",
@@ -90,11 +92,14 @@ Column
 -------------
 
 ```{r, echo=FALSE}
+# pikachu image output
 imageOutput("pikachu_gif4",
             height = "300px")
 ```
 
 ```{r, echo=FALSE}
+# pikachu image input (render img)
+
 output$pikachu_gif4 <- renderImage({
 
   gif_path <- normalizePath(
@@ -106,7 +111,8 @@ output$pikachu_gif4 <- renderImage({
     src = gif_path,
     contentType = "image/gif",
     width = "450px",
-    alt = "Pikachu GIF",
+    alt = "Pikachu GIF", 
+    # moving pikachu to side
     style = "margin-left: 100px; margin-top: -50px;"
   )
 
@@ -190,7 +196,7 @@ imageOutput("top_pokemon_image", height = "180px")
 ```
 
 ```{r, echo=FALSE}
-
+# Running through 18 pokemon for all types to display later
 output$top_pokemon_image <- renderImage({
 
   pokemon_images <- c(
@@ -223,6 +229,7 @@ output$top_pokemon_image <- renderImage({
     mustWork = TRUE
   )
 
+  # determine if file ends in jpg or png 
   list(
     src = img_path,
     contentType = if (grepl("\\.jpg$", img_path, ignore.case = TRUE)) {
@@ -230,7 +237,7 @@ output$top_pokemon_image <- renderImage({
     } else {
       "image/png"
     },
-    width = "180px",
+    width = "180px", # set size of image
     alt = input$input_type
   )
 
@@ -263,8 +270,10 @@ Column
 ---------------------------
 
 ```{r, echo = FALSE, warning = FALSE}
+#Chart for battle strength
+
 renderPlot({
-  
+  # checking if user inputs dark, since dark is NA for gen 1
   if (input$input_type == "dark") {
     ggplot() +
       theme_void() +
@@ -273,15 +282,18 @@ renderPlot({
                     size = 20), show.legend = FALSE) +
       labs(x = NULL, size = NULL)
   } else {
-    
+    # otherwise, display charts
+    # for next lines of code, run through given stat and given type info
   if (input$which_stat == "HP") {
+    #gets tibble from type user inputs
   of_type(input$input_type)  |>
     ggplot(aes(
-      x = reorder(name, hp),
+      x = reorder(name, hp), #reorder pokemon by hp value
       y = hp,
       fill = category_type
     )) +
     geom_col() +
+      # colors of pkmn types
       scale_fill_manual(values = c("normal" = "ivory2",
                                     "fire" = "darkorange1",
                                     "water" = "dodgerblue",
@@ -308,13 +320,16 @@ renderPlot({
       fill = "Type"
     ) +
     theme_minimal() +
+      # tilting names of mons diagonally
     theme(
       axis.text.x = element_text(
         angle = 45,
         hjust = 1,
         size = 7
       ))
+    # attack info
 } else if (input$which_stat == "Attack") {
+  # check for type
   of_type(input$input_type)  |>
     ggplot(aes(
       x = reorder(name, atk),
@@ -353,9 +368,9 @@ renderPlot({
         hjust = 1,
         size = 7
       ))
-
+#def info
 } else if (input$which_stat == "Defense") {
-
+# check for type
   of_type(input$input_type)  |>
     ggplot(aes(
       x = reorder(name, def),
@@ -395,9 +410,9 @@ renderPlot({
         hjust = 1,
         size = 7
       ))
-
+# spatk info
 } else if (input$which_stat == "Special Attack") {
-
+#check for type
   of_type(input$input_type)  |>
     ggplot(aes(
       x = reorder(name, spatk),
@@ -437,9 +452,9 @@ renderPlot({
         hjust = 1,
         size = 7
       ))
-
+#spdef info
 } else if (input$which_stat == "Special Defense") {
-
+# check for type
   of_type(input$input_type)  |>
     ggplot(aes(
       x = reorder(name, spdef),
@@ -479,9 +494,9 @@ renderPlot({
         hjust = 1,
         size = 7
       ))
-
+#spd info
 } else if (input$which_stat == "Speed") {
-
+#check for type
   of_type(input$input_type)  |>
     ggplot(aes(
       x = reorder(name, spd),
@@ -569,8 +584,10 @@ renderPlot({
 
 
 ```{r, echo = FALSE}
+# Plot for averages of each base stat, changes based on user picking diff
+# base stats
 renderPlot({
-  
+  #avg atk info
    if (input$of_stat == "Attack") {
   mean_all_types  |>
     ggplot(aes(
@@ -611,6 +628,7 @@ renderPlot({
         hjust = 1,
         size = 8
       ))
+# avg def info
 } else if (input$of_stat == "Defense") {
   mean_all_types  |>
     ggplot(aes(
@@ -651,6 +669,7 @@ renderPlot({
         hjust = 1,
         size = 8
       ))
+# avg spatk info
 } else if (input$of_stat == "Special Attack") {
   mean_all_types  |>
     ggplot(aes(
@@ -691,6 +710,7 @@ renderPlot({
         hjust = 1,
         size = 8
       ))
+# avg spdef info
 } else if (input$of_stat == "Special Defense") {
   mean_all_types  |>
     ggplot(aes(
@@ -731,6 +751,7 @@ renderPlot({
         hjust = 1,
         size = 8
       ))
+# speed info
 } else if (input$of_stat == "Speed") {
   mean_all_types  |>
     ggplot(aes(
@@ -771,6 +792,7 @@ renderPlot({
         hjust = 1,
         size = 8
       ))
+# hp info
 } else if (input$of_stat == "HP") {
   mean_all_types  |>
     ggplot(aes(
@@ -812,6 +834,7 @@ renderPlot({
         size = 8
       ))
 } else {
+#BST info
   mean_all_types  |>
     ggplot(aes(
       x = reorder(category_type, mean_bst),
@@ -862,6 +885,7 @@ Inputs
 ----------------------
 
 ```{r, echo = FALSE}
+# Allow user input between height, weight, or both
 inputPanel(
   selectInput("height_weight", label = "Size Measurement:",
               choices = c("Height", "Weight", "Both"), selected = "Height"
@@ -981,10 +1005,12 @@ Inputs {.sidebar}
 ----------------------
 
 ```{r, echo= FALSE}
+# Picking types to display tibble for 
 inputPanel(
   selectInput("types", label = "Type:",
               choices = c(types_vec, "see all"), selected = "normal"
  ))
+# added new value 'see all' if they want to see all mons
 
 ```
 
@@ -994,6 +1020,7 @@ Column
 ---------------------
 
 ```{r, echo = FALSE}
+# Tibble to show users all pokemon 
 renderTable(
   
   if (input$types == "see all") {
@@ -1002,6 +1029,7 @@ renderTable(
   print("No dark type pokemon were in Generation 1!")
 } else {
   of_type(input$types) |>
+    # remove extraneous category_type for visibility
     select(-category_type)
 }
   
@@ -1017,11 +1045,13 @@ Column
 -----------------
 
 ```{r, echo=FALSE}
+# conclusion pikachu img output
 imageOutput("pikachu_gif2",
             height = "300px")
 ```
 
 ```{r, echo=FALSE}
+# conc. pikachu input
 output$pikachu_gif2 <- renderImage({
 
   gif_path <- normalizePath(
@@ -1068,6 +1098,6 @@ Thanks for exploring PokeStats. 😊
 
 ·
 
-Our code source: [Github Repo](https://github.com/zhu10-cmd/SDS_264_Project2/blob/main/final_project.Rmd)
+If you want to reproduce the code yourself, have a look through our code source: [Github Repo](https://github.com/zhu10-cmd/SDS_264_Project2/blob/main/final_project.Rmd)
 
 </div>
