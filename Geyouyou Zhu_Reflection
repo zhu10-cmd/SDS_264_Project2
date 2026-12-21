@@ -1,0 +1,7 @@
+Geyouyou Zhu:
+
+I believe that both of us put an equal amount of effort into this project. Namgyal has a very solid foundation and a spirit of delving deep into challenging problems. Whenever I encounter errors I don’t know how to resolve in the areas I am responsible for, she always steps in to help. And she’s proactive in finding solutions whenever a merge conflict arises. As for me, I focus more on making the website look fun. For instance, by finding some entertaining GIFs and adjusting the page layout. 
+
+There are a lot of different kinds of challenges that appear when we code. I think the biggest one is the image path one. I am responsible for the chart in the “base stats” section, when I finished that I felt like the whole page was a bit empty. Thus, I tried to add 18 different images in that when people switch between the types, the images are changing with it. But I overlooked the fact that I used an absolute path, so the image can only show on my laptop. Under the professor’s guidance, I modified the code and resolved the issue. 
+
+We did not get that many comments from the peer review section. However, we do have things we want to improve. First, we moved the Average Base States chart under the Base Stats Total chart, which allows viewers to better compare these two images. While viewing the details for a specific type’s base states, the viewer can also see its position among the 18 different types in the second chart. We also enlarged the charts on the Size and Strength page, so they are no longer clustered on the left side. 
