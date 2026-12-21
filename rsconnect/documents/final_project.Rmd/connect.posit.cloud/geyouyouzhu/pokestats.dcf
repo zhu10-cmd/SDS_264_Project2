@@ -1,0 +1,14 @@
+name: pokestats
+title: PokeStats
+username: geyouyouzhu
+account: geyouyouzhu
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a29641-31cf-a38e-d29c-3c0164475225
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/geyouyouzhu/content/01a29641-31cf-a38e-d29c-3c0164475225
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
+additionalFiles: www/fire_moltres.png

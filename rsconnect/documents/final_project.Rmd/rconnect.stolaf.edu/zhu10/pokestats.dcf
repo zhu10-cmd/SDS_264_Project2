@@ -1,0 +1,13 @@
+name: pokestats
+title: PokeStats
+username: zhu10
+account: zhu10
+server: rconnect.stolaf.edu
+hostUrl: https://rconnect.stolaf.edu/__api__
+appId: 1627
+appGuid: a0e0b899-3ffc-4157-942e-d898bc7f5a70
+bundleId: 5039
+url: https://rconnect.stolaf.edu/content/a0e0b899-3ffc-4157-942e-d898bc7f5a70/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE

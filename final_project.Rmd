@@ -1,16 +1,34 @@
 ---
-title: "Final Project: PokeStats"
-output: 
+title: 'Final Project: PokeStats'
+output:
   flexdashboard::flex_dashboard:
     theme: simplex
 date: "2026-12-21"
 runtime: shiny
 vertical_layout: fill
+resource_files:
+- www/bug_scyther.png
+- www/dark_type.png
+- www/dragon_dragonite.png
+- www/electric_zapdos.jpg
+- www/fairy_clefable.png
+- www/fighting_poliwrath.png
+- www/flying_dragonite.png
+- www/ghost_gengar.jpg
+- www/grass_exeggutor.png
+- www/ground_nidoqueen.png
+- www/ice_articuno.jpg
+- www/normal_snorlax.jpg
+- www/poison_venusaur.png
+- www/psychic_mewtwo.png
+- www/rock_aerodactyl.png
+- www/stell_magneton.png
+- www/water_gyarados.png
+- www/fire_moltres.png
 ---
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
-knitr::opts_chunk$set(warning= FALSE, message = FALSE)
 ```
 
 ```{r, include = FALSE}
@@ -22,7 +40,6 @@ library(tidyverse)
 library(plotly)
 library(readr)
 library(rvest)
-library(polite)
 library(ggplot2)
 library(httr2)
 library(httr)
@@ -220,6 +237,13 @@ output$top_pokemon_image <- renderImage({
 }, deleteFile = FALSE)
 
 ```
+·
+
+·
+
+·
+
+·
 
 **Commentary text:**
 
